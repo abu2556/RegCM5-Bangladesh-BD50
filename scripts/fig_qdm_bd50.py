@@ -12,7 +12,7 @@ Figures for the station-based QDM results (output of qdm_station_bd50.py).
 
 Run (in ~/Build-RegCM/Run, after qdm_station_bd50.py):
   python3 fig_qdm_bd50.py --qdm BC_QDM
-  python3 fig_qdm_bd50.py --qdm BC_QDM --tiff     # also TIFF (600 dpi) for PLOS submission
+  python3 fig_qdm_bd50.py --qdm BC_QDM --tiff     # also 600-dpi TIFF for journal submission
 """
 import argparse
 import os
@@ -42,12 +42,24 @@ def bh(p):
 
 
 def save(fig, out, name, tiff):
-    fig.savefig(os.path.join(out, name + ".png"))
+    """PNG for viewing; with --tiff also a TIFF for journal submission: RGB (no alpha
+    channel), 600 dpi, LZW, width checked against a 7.5 x 8.75 in page limit."""
+    fig.savefig(os.path.join(out, name + ".png"), facecolor="white")
+    msg = ""
     if tiff:
-        fig.savefig(os.path.join(out, name + ".tif"), dpi=600,
-                    pil_kwargs={"compression": "tiff_lzw"})
+        import io
+        from PIL import Image
+        buf = io.BytesIO()
+        fig.savefig(buf, format="png", dpi=600, facecolor="white")
+        buf.seek(0)
+        im = Image.open(buf).convert("RGB")
+        w_in, h_in = im.size[0] / 600, im.size[1] / 600
+        im.save(os.path.join(out, name + ".tif"), dpi=(600, 600), compression="tiff_lzw")
+        msg = f" and .tif ({w_in:.2f} x {h_in:.2f} in, RGB, 600 dpi)"
+        if w_in > 7.5 or h_in > 8.75:
+            msg += "  WARNING: larger than 7.5 x 8.75 in"
     plt.close(fig)
-    print("saved", os.path.join(out, name + ".png") + (" and .tif" if tiff else ""))
+    print("saved", os.path.join(out, name + ".png") + msg)
 
 
 def bangladesh():
@@ -108,7 +120,7 @@ def change_map(st, out, tiff, qdm):
         os.path.join(out, "QDM_station_Rx1day_significance.csv"), index=False)
     sig = p_bh < 0.05
     geom = bangladesh()
-    fig, axs = plt.subplots(1, 2, figsize=(7.2, 4.2), layout="constrained")
+    fig, axs = plt.subplots(1, 2, figsize=(6.9, 4.1), layout="constrained")
     panels = [("JJAS_change_%", "Monsoon (JJAS) rainfall"),
               ("Rx1day_change_%", "Wettest day (Rx1day)")]
     for k, (ax, (col, name)) in enumerate(zip(axs, panels)):
@@ -161,7 +173,7 @@ def evaluation(ev, sp, out, tiff):
     ticks = [2.0 ** e for e in range(int(np.ceil(np.log2(lo))), int(np.floor(np.log2(hi))) + 1)]
     labels = [f"×{t:g}" for t in ticks]
 
-    fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.0), layout="constrained",
+    fig, axs = plt.subplots(1, 2, figsize=(6.9, 3.0), layout="constrained",
                             gridspec_kw={"width_ratios": [len(A), len(B)]}, sharey=True)
     titles = ["a   1986–2005 (QDM fitted on these years)",
               "b   1996–2005 (QDM fitted on 1986–1995)"]
