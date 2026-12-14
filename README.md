@@ -15,7 +15,6 @@ delta mapping" (Mojumder, Sen, Ahsan and Awal).
   Analysis years 1986-1994 come from the first segment, 1995-2005 from the second.
 - Future run, RCP8.5: 2039-2059 (`fut_50.in`, continued from the 2045-04-01 restart file;
   `fut2_50.in`, continued from the 2050-01-01 restart file); 2039 is spin-up.
-- `hist2_198911.in` reruns November 1989 from its restart file (the first output was damaged).
 - Restart files were also used to resume runs after power cuts; a restart continues the same run.
 
 ## Analysis scripts (`scripts/`), in the order they are run
