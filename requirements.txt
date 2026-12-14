@@ -1,0 +1,10 @@
+numpy
+pandas
+scipy
+xarray
+netCDF4
+cftime
+matplotlib
+cartopy
+openpyxl
+pillow

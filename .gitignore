@@ -1,0 +1,10 @@
+*.nc
+*.xlsx
+*.csv
+*.png
+*.tif
+*.pdf
+output/
+input/
+BC_*/
+__pycache__/
